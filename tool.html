@@ -159,6 +159,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
 
 <div class="tabs">
   <button class="tab" data-p="deal">Deal calculator</button>
+  <button class="tab" data-p="rc">Ramp-up calculator</button>
   <button class="tab on" data-p="matrix">Pricing matrix</button>
   <button class="tab" data-p="quote">Quote builder</button>
   <button class="tab" data-p="ramp">Ramp planner</button>
@@ -317,6 +318,96 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
       <div class="row"><button class="btn ghost" id="dlNew">+ New client</button><button class="btn ghost" id="dlExport">Back up all (JSON)</button><label class="btn ghost" style="cursor:pointer">Restore backup<input type="file" id="dlImport" accept=".json" style="display:none"></label></div></div>
     <div class="tw"><table id="dlList"></table></div>
     <p class="note">Each saved proposal keeps the deal, the pricing proposal slides and the ramp plan. Proposals are stored in this browser; use "Back up all" now and then, and "Restore backup" on another computer.</p>
+  </div>
+</div>
+
+<!-- RAMP-UP CALCULATOR -->
+<div class="pane" id="p-rc">
+  <div class="card dl-hero">
+    <div class="row" style="justify-content:space-between">
+      <div><h3 style="margin:0 0 4px!important">Ramp-up calculator vs current BPO</h3><div class="note" style="margin:0!important">Enter the client's current vendor costs and Peak's blended rate tiers, then plan the phases, extra advisors and seasonal flex. Download the pricing slides when the numbers are right.</div></div>
+      <div class="row"><button class="btn" id="rcPPT">Download pricing slides (PPT)</button><button class="btn ghost" id="rcCSV">Export ramp plan (CSV / Excel)</button><button class="btn ghost" id="rcSave">Save to client proposals</button><span class="pill" id="rcMsg"></span></div>
+    </div>
+  </div>
+  <div class="dl-cols">
+  <div>
+  <div class="card">
+    <h3>Client and phases</h3>
+    <div class="grid">
+      <div><label>Client name</label><input id="rcClient" data-rc="client" type="text" placeholder="e.g. TravelNest"></div>
+      <div><label>Proposal date</label><input id="rcDate" data-rc="date" type="date"></div>
+      <div><label>Billable hours / advisor / month</label><input data-rc="hrs" type="number" step="0.01"></div>
+      <div><label>Advisors per Team Leader (current vendor)</label><input data-rc="tlRatio" type="number" min="1"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label>Phase 1 name</label><input data-rc="p1n" type="text"></div>
+      <div class="dl-stepper"><label>Phase 1 advisors</label><div><button data-rcst="p1" data-d="-1">−</button><input data-rc="p1" type="number" min="0"><button data-rcst="p1" data-d="1">+</button></div></div>
+      <div><label>Phase 2 (optional)</label><label class="chk"><input type="checkbox" data-rc="p2on"> Include a Phase 2</label></div>
+    </div>
+    <div class="grid" style="margin-top:12px" id="rcP2Box">
+      <div><label>Phase 2 name</label><input data-rc="p2n" type="text"></div>
+      <div class="dl-stepper"><label>Phase 2 advisors</label><div><button data-rcst="p2" data-d="-1">−</button><input data-rc="p2" type="number" min="0"><button data-rcst="p2" data-d="1">+</button></div></div>
+      <div><label>Phase 2 starts</label><input data-rc="p2start" type="month"></div>
+      <div><label>What Phase 2 adds (for the slide)</label><input data-rc="p2scope" type="text"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="dl-stepper"><label>Additional advisors to test</label><div><button data-rcst="extra" data-d="-1">−</button><input data-rc="extra" type="number" min="0"><button data-rcst="extra" data-d="1">+</button></div></div>
+      <div><label>Plan starts (first month)</label><input data-rc="start" type="month"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Peak blended rate tiers (all roles included)</h3>
+    <div class="tw"><table id="rcTiers"></table></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="rcAddTier" style="padding:5px 10px!important;font-size:12px!important">+ Add tier</button><button class="btn ghost" id="rcFromBase" style="padding:5px 10px!important;font-size:12px!important">Use BASE blended rate</button></div>
+    <p class="note">The rate drops for the whole team once headcount reaches the next tier.</p>
+  </div>
+  <div class="card">
+    <h3>Current vendor cost (from discovery)</h3>
+    <div class="grid">
+      <div><label>Advisor / month</label><input data-rc="vAdv" type="number"></div>
+      <div><label>Team Leader / month</label><input data-rc="vTl" type="number"></div>
+      <div><label>QA / month</label><input data-rc="vQa" type="number"></div>
+      <div><label>Operations Manager / month</label><input data-rc="vOps" type="number"></div>
+      <div><label>Seasonal temp / month</label><input data-rc="vTemp" type="number"></div>
+      <div><label>QA headcount</label><input data-rc="qaN" type="number" min="0"></div>
+      <div><label>Operations Manager headcount</label><input data-rc="opsN" type="number" min="0"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Seasonal peak (flex advisors)</h3>
+    <div class="grid">
+      <div class="dl-stepper"><label>Flex advisors in peak months</label><div><button data-rcst="flex" data-d="-1">−</button><input data-rc="flex" type="number" min="0"><button data-rcst="flex" data-d="1">+</button></div></div>
+      <div><label>Flex multiplier (×)</label><input data-rc="mult" type="number" step="0.05"></div>
+      <div style="grid-column:span 2"><label>Peak months</label><div id="rcMonths" class="row" style="gap:6px"></div></div>
+    </div>
+  </div>
+  </div>
+  <div>
+  <div class="card dl-verdict" id="rcResult"></div>
+  <div class="card">
+    <h3>What each new advisor does to the monthly cost</h3>
+    <div class="tw"><table id="rcAdd"></table></div>
+  </div>
+  <div class="card">
+    <h3>Slide text</h3>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div><label>Tagline under the title</label><input data-rc="tag" type="text"></div>
+      <div><label>Footnote on the pricing slide</label><textarea data-rc="note" rows="3"></textarea></div>
+      <div><label>Assumption cards (Title: text, one per line; {client} = client name)</label><textarea data-rc="cards" rows="5"></textarea></div>
+      <div><label>Slides to include</label><label class="chk"><input type="checkbox" data-rc="s1"> PEAK Indicative Pricing</label><label class="chk"><input type="checkbox" data-rc="s2"> Pricing Assumptions</label><label class="chk"><input type="checkbox" data-rc="s3"> 12-month ramp plan</label></div>
+    </div>
+  </div>
+  </div>
+  </div>
+  <div class="card">
+    <h3>12-month ramp plan</h3>
+    <div class="tw"><table id="rcPlan"></table></div>
+    <p class="note">In each month, enter extra advisors (+ or −) and flex advisors. Flex is pre-filled in the peak months. "Current vendor" is the client's cost today for the same headcount, including seasonal temps.</p>
+  </div>
+  <div class="card">
+    <h3>Slide preview</h3>
+    <div class="pvlab">Slide · PEAK Indicative Pricing</div><div id="rcPv1" class="pv"></div>
+    <div class="pvlab">Slide · Pricing Assumptions</div><div id="rcPv2" class="pv"></div>
   </div>
 </div>
 
@@ -642,7 +733,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
 <script>
 (function(){
   var root=document.getElementById('pk-cm'); if(!root) return;
-  var PK_VERSION='v18 · 2 Dec 2026, 12:35 CET';
+  var PK_VERSION='v19 · 2 Dec 2026, 18:10 CET';
   var PK_LIVE=[].some.call(document.querySelectorAll('script'),function(sc){return (sc.textContent||'').indexOf('pkStudio'+'Code')>-1;});
   (function(){var b=document.createElement('div');b.id='pkVer';b.title='Version of the tool on this page';root.appendChild(b);b.className=PK_LIVE?'live':'old';
     b.innerHTML=(PK_LIVE?'● Live · ':'● Old pasted copy · ')+PK_VERSION.split(' · ')[0]+'<span>'+(PK_LIVE?'Updated '+PK_VERSION.split(' · ')[1]:'Paste the GitHub snippet to auto-update')+'</span>';})();
@@ -658,8 +749,8 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
   }catch(e){}
   (function(){
     var tabs=root.querySelector('.tabs');if(!tabs||tabs.querySelector('.brand'))return;
-    var I={deal:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',ramp:'M3 17l5-5 4 4 8-8M14 8h6v6',matrix:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',quote:'M9 7h6M9 11h6M9 15h4M6 3h12a1 1 0 0 1 1 1v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z',sav:'M3 17l6-6 4 4 8-8M15 7h6v6',emea:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',pay:'M3 7h18v10H3zM7 12h.01M17 12h.01M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',roles:'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0M12 7V3',jd:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',prop:'M4 4h16v12H4zM8 20h8M12 16v4M8 9h3M8 12h6',notes:'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'};
-    var G={deal:'Pricing',matrix:'Pricing',quote:'Pricing',ramp:'Pricing',prop:'Pricing',sav:'Client value',emea:'Client value',jd:'Client value',pay:'Settings',roles:'Settings',notes:'Settings'};
+    var I={rc:'M4 20V10M10 20V4M16 20v-7M22 20H2',deal:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',ramp:'M3 17l5-5 4 4 8-8M14 8h6v6',matrix:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',quote:'M9 7h6M9 11h6M9 15h4M6 3h12a1 1 0 0 1 1 1v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z',sav:'M3 17l6-6 4 4 8-8M15 7h6v6',emea:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',pay:'M3 7h18v10H3zM7 12h.01M17 12h.01M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',roles:'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0M12 7V3',jd:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',prop:'M4 4h16v12H4zM8 20h8M12 16v4M8 9h3M8 12h6',notes:'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'};
+    var G={deal:'Pricing',rc:'Pricing',matrix:'Pricing',quote:'Pricing',ramp:'Pricing',prop:'Pricing',sav:'Client value',emea:'Client value',jd:'Client value',pay:'Settings',roles:'Settings',notes:'Settings'};
     var bt=[].slice.call(tabs.querySelectorAll('.tab'));
     bt.forEach(function(b){var k=b.dataset.p;if(I[k])b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+I[k]+'"/></svg>');});
     var order=['Pricing','Client value','Settings'];tabs.innerHTML='';
@@ -688,6 +779,13 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
       ag:14,tl:2,tmp:4,mo:3,curX:1.25,peakX:1.25,pm:false,min:15,applyMin:true,target:10,useCustom:false,
       blend:{up:0,ag:'',roles:[{k:'tl',n:'Team Leader',mode:'blend',basis:'step',ratio:15,cnt:1,rate:''},{k:'qa',n:'QA Specialist',mode:'inc',basis:'ratio',ratio:40,cnt:1,rate:''},{k:'trn',n:'Trainer',mode:'inc',basis:'ratio',ratio:150,cnt:1,rate:''},{k:'wfm',n:'WFM / RTA',mode:'inc',basis:'ratio',ratio:50,cnt:1,rate:''},{k:'ops',n:'Operations Manager',mode:'inc',basis:'ratio',ratio:100,cnt:1,rate:''},{k:'am',n:'Account Manager',mode:'inc',basis:'fixed',ratio:0,cnt:1,rate:''},{k:'stl',n:'Project Manager / Senior TL',mode:'off',basis:'fixed',ratio:0,cnt:1,rate:''}]}},
     clients:[],
+    rc:{client:'',date:'',hrs:174,tlRatio:15,p1n:'Guest support',p1:14,p2on:true,p2n:'Full team (guest, host, payment ops)',p2:20,p2start:'2027-05',p2scope:'Phase 2 adds 3 host support and 3 payment ops',extra:0,start:'2027-03',
+      tiers:[{n:'Phase 1 rate',from:1,rate:11.6},{n:'Phase 2 / full-team rate',from:20,rate:11.25}],
+      vAdv:1700,vTl:2000,vQa:2000,vOps:2100,vTemp:2125,qaN:1,opsN:1,flex:4,mult:1.25,peakM:[7,8],
+      tag:'Start with {p1short}, grow to the full team, save from day one',
+      note:'Rates in USD, based on {hrs} hours per advisor per month. Blended rates include the Team Leader, QA, Trainer, WFM, Operations and Account Management. Seasonal flex advisors are billed at {mult}x in {peakmonths} only. While advisors train before go-live, {client} pays a reduced rate, or nothing at Peak\u2019s discretion, so you never pay twice. Final rates are confirmed once scope and headcount are agreed.',
+      cards:'Scope: Final pricing may be refined based on confirmed scope, including workflow complexity, training requirements, operating hours, technology and security needs, compliance obligations, reporting expectations, support structure and ramp schedule.\nRecruitment and ramp: Recruitment, onboarding and training, including the {peakmonths} flex team, are built into the rates. Flex advisors are hired and trained ahead of the season, so there are no temp agency fees.\nSchedules: Rates assume {hrs} hours per advisor per month, scheduled across your business hours and weekends. Out-of-hours hand-offs are scoped once volumes are confirmed.\nSystems: Peak typically does not provide operational systems. {client} manages its licenses, including CRM, telephony and any AI chatbot.',
+      s1:true,s2:true,s3:true,rows:null},
     presets:[{"id": "fin-hc-2026-11", "name": "Finance \u00b7 Individual hourly rates \u00b7 Healthcare (Scan.com, Nov 2026)", "builtin": true, "date": "2026-11-27", "desc": "Finance-approved individual hourly rates per role for Dumaguete PH and Belize. Supervisor billed at 1:15; QA, Trainer, WFM/RTA, Ops Manager and Account Manager included. Use when pricing is not blended.", "model": "individual", "sites": ["duma", "belize"], "tag": "Empowering {client} with scalable patient access and case operations", "roles": [{"n": "Patient Access and Network Scheduling Coordinator", "t": "1", "ch": "Customer facing (voice, SMS, email)", "r": 0, "fte": 0, "rates": {"duma": "11.25 - 11.75", "belize": "13.50 - 14.50"}}, {"n": "Case and Authorization Coordinator", "t": "2", "ch": "Customer facing (voice, email, portals)", "r": 0, "fte": 0, "rates": {"duma": "12.50 - 13.50", "belize": "14.50 - 15.50"}}, {"n": "Tech Support Specialist", "t": "2", "ch": "Non-customer facing (systems monitoring, tickets, email)", "r": 4, "fte": 0, "rates": {"duma": "13.00 - 14.00", "belize": "15.00 - 16.00"}}, {"n": "Clinical Data and Records Specialist", "t": "2", "ch": "Non-customer facing (email, fax, portals)", "r": 6, "fte": 0, "rates": {"duma": "11.75 - 12.75", "belize": "13.50 - 14.50"}}, {"n": "Billing Support Specialist", "t": "2", "ch": "Customer facing (voice, email, portals, claims systems)", "r": 9, "fte": 0, "rates": {"duma": "12.50 - 13.50", "belize": "14.00 - 15.00"}}], "sup": [{"n": "Supervisor", "k": "tl", "rt": "1:15 ratio", "mode": "priced", "rates": {"duma": "13.00 - 17.00", "belize": "15.00 - 17.00"}}, {"n": "QA Specialist", "k": "qa", "rt": "1:40 ratio", "mode": "inc"}, {"n": "Trainer", "k": "trn", "rt": "1:150 ratio", "mode": "inc"}, {"n": "WFM / RTA", "k": "wfm", "rt": "1:50 ratio", "mode": "inc"}, {"n": "Operations Manager", "k": "pm", "rt": "1:100 ratio", "mode": "inc"}, {"n": "Account Manager", "k": "ded", "rt": "Dedicated", "mode": "inc"}, {"n": "Project Manager / Senior Team Leader", "k": "stl", "rt": "Dedicated", "mode": "priced", "hide": true}], "fees": [{"n": "Implementation Fee", "d": "One-time charge", "a": 10000, "w": true}, {"n": "Project Manager", "d": "One-time charge", "a": 20000, "w": true}]}],
     ramp:{client:'',title:'Ramp Plan and Investment',sub:'How the {client} team and investment scale month by month',show:'model',tls:'plan',site:0,role:0,start:20,tl:'',stl:true,wa:5,wt:0,rows:[{l:'Month 1',d:0,tl:''},{l:'Month 2',d:5,tl:''},{l:'Month 3',d:5,tl:''},{l:'Month 4',d:0,tl:''},{l:'Month 5',d:-6,tl:''},{l:'Month 6',d:0,tl:''}]},
     fin:{model:'blended',hrs:174,range:'exact',
@@ -740,7 +838,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
   // EMEA salary index per role (vs entry customer-service agent)
   var EIDX=[1,1.1,1.15,1.15,1.15,1.4,0.95,1,1.05,1.05];
   DEF.roles.forEach(function(r,i){r.e=EIDX[i];});
-  var CHANGELOG=[{cid:'u18',d:'2026-12-02',tag:'Tool update · BASE price + version badge',t:'WHAT: a highlighted BASE PRICE card at the top of Pay & site inputs with Peak\'s in-house hourly baseline for customer service tier 1 (Dumaguete individual Agent $10.75, Team Leader $12.25, QA $12.25, PM/STL $15.25; blended agent $13.00, PM/STL $15.25; hourly ranges Dumaguete $10–11, Makati $12–13, Belize $14–15, Argentina $13.50–14.50), each converted to cost per FTE per month. The version badge is now fixed at the bottom left. WHY: one clear, editable base price for every proposal. HOW: Pay & site inputs › BASE PRICE: edit any rate, and tick Use as pricing base for sites with full rates.'},{cid:'u17',d:'2026-12-02',tag:'Tool update · Version badge',t:'WHAT: a version badge in the top bar and sidebar (e.g. v17 · 2 Dec 2026, 12:20 CET). Green "Live" = the page loads the latest version from GitHub. Amber "Old pasted copy" = the page still holds old code and will not auto-update. WHY: to confirm the latest update is on the page. HOW: after Claude says an update is pushed, refresh the page and check the version number matches.'},{cid:'u16',d:'2026-12-02',tag:'Tool update · Auto-updates from GitHub',t:'WHAT: the WordPress page now holds only a small loader that downloads the latest tool from github.com/PeterAyoMarpuri/peak-pricing-studio each time the page opens. WHY: no more copying and pasting code into WordPress or Elementor. HOW: nothing to do. Claude pushes updates to the repository and they appear on the next page refresh (allow up to 5 minutes). Saved proposals, notes and settings stay in your browser and are not affected.'},{cid:'u15',d:'2026-12-02',tag:'Tool update · Add to blended + proposal basis',t:'WHAT: an Add to blended builder in the Deal calculator (choose which roles go into the blended rate, which are billed separately, included free or not needed) with a comparison against paying per FTE / per hour and Finance\'s blended rate; a third model button Custom blend; and a Proposed to the client as switch (Hourly rate or Monthly per FTE) saved with each client and shown in the client list and on the offer slide. WHY: to design the blended rate per client and always know how the client is being quoted. HOW: Deal calculator › step 3 › Proposed to the client as, then Add to blended › set each role › Use custom blend in the offer.'},{"cid": "brief-guest-2026-12", "d": "2026-12-02", "tag": "Client brief \u00b7 current structure, rates & seasonality", "t": "Goal: offer a better rate than they have today (same approach for every client). STRUCTURE: 2 Team Leaders + 1 QA + 1 Operations Manager on top of advisors. CURRENT RATES (per month): advisor ~$1,700; Team Leader ~$2,000 each; QA ~$2,000; Project/Ops Manager $2,100\u2013$2,500. HEADCOUNT: Guest side likely 13\u201314 advisors (TBC), below Peak's 15-advisor minimum, plus leads on top. SEASONALITY: headcount rises in summer; they usually add 3\u20134 temporary advisors at 1.25\u00d7 the standard rate (next year's number unclear). HOW: Deal calculator \u203a enter these in step 2, build the offer in step 3, check Options compared, then Save client proposal and Download proposal (PPT). Below-minimum: ask Finance about a waiver or bill 15."},{cid:'u14',d:'2026-12-02',tag:'Tool update · Deal calculator & client proposals',t:'WHAT: a Deal calculator tab (steps 1–4 with + / − buttons, Blended/Individual switch, seasonal advisors, Peak minimum, target saving, options compared) and a Client proposals library saved by client name and date, with dated PowerPoint downloads and a client offer slide. WHY: to build a better-than-today offer for any client quickly and keep every proposal. HOW: Pricing › Deal calculator. Click Save client proposal, then Download proposal (PPT). Use Back up all (JSON) now and then.'},{"cid": "fin-hc-2026-11", "d": "2026-11-27", "tag": "Finance rates \u00b7 Individual hourly per role (healthcare)", "t": "Use when NOT pricing blended. Dumaguete PH / Belize $/hr: Patient Access & Network Scheduling Coordinator (T1) 11.25\u201311.75 / 13.50\u201314.50 \u00b7 Case & Authorization Coordinator (T2) 12.50\u201313.50 / 14.50\u201315.50 \u00b7 Tech Support Specialist (T2) 13.00\u201314.00 / 15.00\u201316.00 \u00b7 Clinical Data & Records Specialist (T2) 11.75\u201312.75 / 13.50\u201314.50 \u00b7 Billing Support Specialist (T2) 12.50\u201313.50 / 14.00\u201315.00 \u00b7 Supervisor (1:15) 13.00\u201317.00 / 15.00\u201317.00. Included: QA 1:40, Trainer 1:150, WFM/RTA 1:50, Ops Manager 1:100, Account Manager (dedicated). One-time: Implementation $10,000 and Project Manager $20,000, both waived. HOW: Pricing proposal \u203a Saved rate cards \u203a Load into proposal."},{cid:'u13',d:'2026-11-27',tag:'Tool update · Saved rate cards',t:'WHAT: reusable rate cards in the Pricing proposal, starting with Finance\'s individual hourly rates per role (healthcare). WHY: to reuse approved pricing in other proposals without retyping it. HOW: Pricing proposal › Saved rate cards › pick a card › Load into proposal. Use Save rate card to store any proposal you build. Support rows now have a Show tick box to hide a role from the slide.'},{cid:'u12',d:'2026-11-27',tag:"Tool update \u00b7 Ramp slide & export",t:"WHAT: a client-ready Ramp Plan slide (headline figures, investment chart, monthly table) plus a CSV export. WHY: to present ramp-up and ramp-down pricing to the client. HOW: Ramp planner \u203a Client ramp slide \u203a Download ramp slide, or Export plan (CSV / Excel). To add it to the full deck, tick \"Ramp plan\" under Pricing proposal \u203a Deck settings."},{cid:'u11',d:'2026-11-27',tag:"Tool update \u00b7 Ramp planner",t:"WHAT: a month-by-month plan for agents and Team Leaders, comparing blended and individual cost, plus a what-if for adding or removing agents and extra Team Leaders. WHY: to show the client how cost changes as headcount moves, and to flag when another Team Leader is needed (1:15). HOW: Ramp planner \u203a enter +/\u2212 agents per month. On amber rows click Apply (adds the suggested Team Leaders). Extra Team Leaders above the ratio are billed at the TL rate in blended pricing (confirm with Finance)."},{cid:'u10',d:'2026-11-27',tag:"Tool update \u00b7 \u24d8 help",t:"WHAT: an \u24d8 button on every section. WHY: a quick explanation of what each part does. HOW: click the \u24d8 next to a section title; click anywhere else to close it."},{cid:'u09',d:'2026-11-27',tag:"Tool update \u00b7 Agents & final cost on pricing slide",t:"WHAT: an Agents column and an Estimated investment section (monthly and annual cost) on the Indicative Pricing slide. WHY: the client sees the team size and the final cost. HOW: Pricing proposal \u203a Agent roles \u203a set Agents (FTE) for each role. Support staff are counted from your ratios."},{cid:'u08',d:'2026-11-27',tag:"Tool update \u00b7 Sites on slides",t:"WHAT: the slides show only the sites you tick (Dumaguete by default) and the Download button shows which sites are included. WHY: Belize appeared even though only Dumaguete had Finance rates. HOW: Pricing proposal \u203a Sites shown on the slides, or click Finance sites only."},{cid:'u07',d:'2026-11-27',tag:"Tool update \u00b7 3-slide pricing deck",t:"WHAT: a new navy and blue deck: Indicative Pricing, Pricing Assumptions and Blended Pricing Model (no client logo). Every element can be edited in PowerPoint. WHY: to match the Scan.com-style proposal and explain the blended model visually. HOW: Pricing proposal \u203a Deck settings (choose slides and text) \u203a Download PowerPoint."},{cid:'u06',d:'2026-11-27',tag:"Tool update \u00b7 Blended / Individual + hourly / monthly",t:"WHAT: Pricing model (Blended or Individual) and Price basis (per hour or per FTE per month) are in the top bar and apply across the tool and the slides. WHY: blended is always an option, and you can pitch in whichever unit the client buys in. HOW: change them in the top bar before you download."},{cid:'u05',d:'2026-11-27',tag:"Tool update \u00b7 Finance rate card",t:"WHAT: Finance-approved rates per site that override the tool's estimates (Dumaguete is pre-filled: blended $13.00, PM/STL $15.25; individual $10.75 / $12.25 / $15.25, at 174 hrs). WHY: final pricing must come from Finance. HOW: Pricing proposal \u203a Finance-approved rate card \u203a tick the site and enter the rates. WARNING: Finance's savings case only holds at 1 agent : 1 TL : 1 PM. At 15:1:1 Peak costs more than the client's current vendor, so add the client's hidden costs first."},{cid:'u04',d:'2026-11-27',tag:"Tool update \u00b7 Savings by role",t:"WHAT: \"Current team by role\" in Client savings: what the client pays now for agents, TL, QA, Trainer, WFM, PM and Account Manager. The slide leads with the overall saving. WHY: to compare total cost, not just the agent rate. HOW: Client savings \u203a Current model \u203a Current team by role."},{cid:'u03',d:'2026-11-27',tag:"Tool update \u00b7 JD builder",t:"WHAT: job descriptions with language levels (A2\u2013C2 / Native), tech level, experience, education, client requirement chips and certifications. Argentina covers ES, DE, IT and PT. WHY: to build client-specific JDs quickly. HOW: Job descriptions \u203a pick options \u203a Download (Word)."},{cid:'u02',d:'2026-11-27',tag:"Tool update \u00b7 Full-screen app",t:"WHAT: the tool now fills the whole page (theme logo, menu and footer hidden), uses normal page scrolling, and shows dropdowns and tick boxes despite theme styles. WHY: the theme was covering the tool and blocking scrolling. HOW: after each update, clear the cache and hard-refresh (Ctrl/Cmd+Shift+R). If a section fails to load, use Roles & assumptions \u203a Clear all saved data."},{cid:'u01',d:'2026-11-27',tag:"Tool update \u00b7 Argentina, blended margin, notes",t:"WHAT: an Argentina site (enter your own pay in ARS or USD), a blended rate and margin calculator (target 35%, editable), and these Notes. WHY: Argentina costing wasn't available yet, and you need the margin on any rate mix. HOW: Pay & site inputs (Argentina) \u00b7 Pricing matrix \u203a Blended rate & profit margin."}];
+  var CHANGELOG=[{cid:'u19',d:'2026-12-02',tag:'Tool update · Ramp-up calculator vs current BPO (v19)',t:'WHAT: a Ramp-up calculator tab (like the TravelNest Excel): phases, blended rate tiers, current vendor costs, seasonal flex, what each new advisor does, a 12-month ramp plan, and downloadable slides (PEAK Indicative Pricing with the savings panel, Pricing Assumptions, 12-month ramp plan). WHY: to show a client with a current BPO the ramp-up cost and savings, with every number calculated, not typed. HOW: Pricing › Ramp-up calculator › fill in the inputs › Download pricing slides (PPT). Save to client proposals keeps it under the client name and date.'},{cid:'u18',d:'2026-12-02',tag:'Tool update · BASE price + version badge',t:'WHAT: a highlighted BASE PRICE card at the top of Pay & site inputs with Peak\'s in-house hourly baseline for customer service tier 1 (Dumaguete individual Agent $10.75, Team Leader $12.25, QA $12.25, PM/STL $15.25; blended agent $13.00, PM/STL $15.25; hourly ranges Dumaguete $10–11, Makati $12–13, Belize $14–15, Argentina $13.50–14.50), each converted to cost per FTE per month. The version badge is now fixed at the bottom left. WHY: one clear, editable base price for every proposal. HOW: Pay & site inputs › BASE PRICE: edit any rate, and tick Use as pricing base for sites with full rates.'},{cid:'u17',d:'2026-12-02',tag:'Tool update · Version badge',t:'WHAT: a version badge in the top bar and sidebar (e.g. v17 · 2 Dec 2026, 12:20 CET). Green "Live" = the page loads the latest version from GitHub. Amber "Old pasted copy" = the page still holds old code and will not auto-update. WHY: to confirm the latest update is on the page. HOW: after Claude says an update is pushed, refresh the page and check the version number matches.'},{cid:'u16',d:'2026-12-02',tag:'Tool update · Auto-updates from GitHub',t:'WHAT: the WordPress page now holds only a small loader that downloads the latest tool from github.com/PeterAyoMarpuri/peak-pricing-studio each time the page opens. WHY: no more copying and pasting code into WordPress or Elementor. HOW: nothing to do. Claude pushes updates to the repository and they appear on the next page refresh (allow up to 5 minutes). Saved proposals, notes and settings stay in your browser and are not affected.'},{cid:'u15',d:'2026-12-02',tag:'Tool update · Add to blended + proposal basis',t:'WHAT: an Add to blended builder in the Deal calculator (choose which roles go into the blended rate, which are billed separately, included free or not needed) with a comparison against paying per FTE / per hour and Finance\'s blended rate; a third model button Custom blend; and a Proposed to the client as switch (Hourly rate or Monthly per FTE) saved with each client and shown in the client list and on the offer slide. WHY: to design the blended rate per client and always know how the client is being quoted. HOW: Deal calculator › step 3 › Proposed to the client as, then Add to blended › set each role › Use custom blend in the offer.'},{"cid": "brief-guest-2026-12", "d": "2026-12-02", "tag": "Client brief \u00b7 current structure, rates & seasonality", "t": "Goal: offer a better rate than they have today (same approach for every client). STRUCTURE: 2 Team Leaders + 1 QA + 1 Operations Manager on top of advisors. CURRENT RATES (per month): advisor ~$1,700; Team Leader ~$2,000 each; QA ~$2,000; Project/Ops Manager $2,100\u2013$2,500. HEADCOUNT: Guest side likely 13\u201314 advisors (TBC), below Peak's 15-advisor minimum, plus leads on top. SEASONALITY: headcount rises in summer; they usually add 3\u20134 temporary advisors at 1.25\u00d7 the standard rate (next year's number unclear). HOW: Deal calculator \u203a enter these in step 2, build the offer in step 3, check Options compared, then Save client proposal and Download proposal (PPT). Below-minimum: ask Finance about a waiver or bill 15."},{cid:'u14',d:'2026-12-02',tag:'Tool update · Deal calculator & client proposals',t:'WHAT: a Deal calculator tab (steps 1–4 with + / − buttons, Blended/Individual switch, seasonal advisors, Peak minimum, target saving, options compared) and a Client proposals library saved by client name and date, with dated PowerPoint downloads and a client offer slide. WHY: to build a better-than-today offer for any client quickly and keep every proposal. HOW: Pricing › Deal calculator. Click Save client proposal, then Download proposal (PPT). Use Back up all (JSON) now and then.'},{"cid": "fin-hc-2026-11", "d": "2026-11-27", "tag": "Finance rates \u00b7 Individual hourly per role (healthcare)", "t": "Use when NOT pricing blended. Dumaguete PH / Belize $/hr: Patient Access & Network Scheduling Coordinator (T1) 11.25\u201311.75 / 13.50\u201314.50 \u00b7 Case & Authorization Coordinator (T2) 12.50\u201313.50 / 14.50\u201315.50 \u00b7 Tech Support Specialist (T2) 13.00\u201314.00 / 15.00\u201316.00 \u00b7 Clinical Data & Records Specialist (T2) 11.75\u201312.75 / 13.50\u201314.50 \u00b7 Billing Support Specialist (T2) 12.50\u201313.50 / 14.00\u201315.00 \u00b7 Supervisor (1:15) 13.00\u201317.00 / 15.00\u201317.00. Included: QA 1:40, Trainer 1:150, WFM/RTA 1:50, Ops Manager 1:100, Account Manager (dedicated). One-time: Implementation $10,000 and Project Manager $20,000, both waived. HOW: Pricing proposal \u203a Saved rate cards \u203a Load into proposal."},{cid:'u13',d:'2026-11-27',tag:'Tool update · Saved rate cards',t:'WHAT: reusable rate cards in the Pricing proposal, starting with Finance\'s individual hourly rates per role (healthcare). WHY: to reuse approved pricing in other proposals without retyping it. HOW: Pricing proposal › Saved rate cards › pick a card › Load into proposal. Use Save rate card to store any proposal you build. Support rows now have a Show tick box to hide a role from the slide.'},{cid:'u12',d:'2026-11-27',tag:"Tool update \u00b7 Ramp slide & export",t:"WHAT: a client-ready Ramp Plan slide (headline figures, investment chart, monthly table) plus a CSV export. WHY: to present ramp-up and ramp-down pricing to the client. HOW: Ramp planner \u203a Client ramp slide \u203a Download ramp slide, or Export plan (CSV / Excel). To add it to the full deck, tick \"Ramp plan\" under Pricing proposal \u203a Deck settings."},{cid:'u11',d:'2026-11-27',tag:"Tool update \u00b7 Ramp planner",t:"WHAT: a month-by-month plan for agents and Team Leaders, comparing blended and individual cost, plus a what-if for adding or removing agents and extra Team Leaders. WHY: to show the client how cost changes as headcount moves, and to flag when another Team Leader is needed (1:15). HOW: Ramp planner \u203a enter +/\u2212 agents per month. On amber rows click Apply (adds the suggested Team Leaders). Extra Team Leaders above the ratio are billed at the TL rate in blended pricing (confirm with Finance)."},{cid:'u10',d:'2026-11-27',tag:"Tool update \u00b7 \u24d8 help",t:"WHAT: an \u24d8 button on every section. WHY: a quick explanation of what each part does. HOW: click the \u24d8 next to a section title; click anywhere else to close it."},{cid:'u09',d:'2026-11-27',tag:"Tool update \u00b7 Agents & final cost on pricing slide",t:"WHAT: an Agents column and an Estimated investment section (monthly and annual cost) on the Indicative Pricing slide. WHY: the client sees the team size and the final cost. HOW: Pricing proposal \u203a Agent roles \u203a set Agents (FTE) for each role. Support staff are counted from your ratios."},{cid:'u08',d:'2026-11-27',tag:"Tool update \u00b7 Sites on slides",t:"WHAT: the slides show only the sites you tick (Dumaguete by default) and the Download button shows which sites are included. WHY: Belize appeared even though only Dumaguete had Finance rates. HOW: Pricing proposal \u203a Sites shown on the slides, or click Finance sites only."},{cid:'u07',d:'2026-11-27',tag:"Tool update \u00b7 3-slide pricing deck",t:"WHAT: a new navy and blue deck: Indicative Pricing, Pricing Assumptions and Blended Pricing Model (no client logo). Every element can be edited in PowerPoint. WHY: to match the Scan.com-style proposal and explain the blended model visually. HOW: Pricing proposal \u203a Deck settings (choose slides and text) \u203a Download PowerPoint."},{cid:'u06',d:'2026-11-27',tag:"Tool update \u00b7 Blended / Individual + hourly / monthly",t:"WHAT: Pricing model (Blended or Individual) and Price basis (per hour or per FTE per month) are in the top bar and apply across the tool and the slides. WHY: blended is always an option, and you can pitch in whichever unit the client buys in. HOW: change them in the top bar before you download."},{cid:'u05',d:'2026-11-27',tag:"Tool update \u00b7 Finance rate card",t:"WHAT: Finance-approved rates per site that override the tool's estimates (Dumaguete is pre-filled: blended $13.00, PM/STL $15.25; individual $10.75 / $12.25 / $15.25, at 174 hrs). WHY: final pricing must come from Finance. HOW: Pricing proposal \u203a Finance-approved rate card \u203a tick the site and enter the rates. WARNING: Finance's savings case only holds at 1 agent : 1 TL : 1 PM. At 15:1:1 Peak costs more than the client's current vendor, so add the client's hidden costs first."},{cid:'u04',d:'2026-11-27',tag:"Tool update \u00b7 Savings by role",t:"WHAT: \"Current team by role\" in Client savings: what the client pays now for agents, TL, QA, Trainer, WFM, PM and Account Manager. The slide leads with the overall saving. WHY: to compare total cost, not just the agent rate. HOW: Client savings \u203a Current model \u203a Current team by role."},{cid:'u03',d:'2026-11-27',tag:"Tool update \u00b7 JD builder",t:"WHAT: job descriptions with language levels (A2\u2013C2 / Native), tech level, experience, education, client requirement chips and certifications. Argentina covers ES, DE, IT and PT. WHY: to build client-specific JDs quickly. HOW: Job descriptions \u203a pick options \u203a Download (Word)."},{cid:'u02',d:'2026-11-27',tag:"Tool update \u00b7 Full-screen app",t:"WHAT: the tool now fills the whole page (theme logo, menu and footer hidden), uses normal page scrolling, and shows dropdowns and tick boxes despite theme styles. WHY: the theme was covering the tool and blocking scrolling. HOW: after each update, clear the cache and hard-refresh (Ctrl/Cmd+Shift+R). If a section fails to load, use Roles & assumptions \u203a Clear all saved data."},{cid:'u01',d:'2026-11-27',tag:"Tool update \u00b7 Argentina, blended margin, notes",t:"WHAT: an Argentina site (enter your own pay in ARS or USD), a blended rate and margin calculator (target 35%, editable), and these Notes. WHY: Argentina costing wasn't available yet, and you need the margin on any rate mix. HOW: Pay & site inputs (Argentina) \u00b7 Pricing matrix \u203a Blended rate & profit margin."}];
   var S;
   function clone(o){return JSON.parse(JSON.stringify(o));}
   function load(){
@@ -766,6 +864,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
     if(!Array.isArray(S.presets))S.presets=[];
     if(!Array.isArray(S.clients))S.clients=[];
     for(var dk in DEF.deal){if(S.deal[dk]==null)S.deal[dk]=clone(DEF.deal[dk]);}
+    if(!S.rc)S.rc=clone(DEF.rc);for(var ck in DEF.rc){if(S.rc[ck]===undefined)S.rc[ck]=clone(DEF.rc[ck]);}
     if(!S.deal.blend||!Array.isArray(S.deal.blend.roles))S.deal.blend=clone(DEF.deal.blend);
     DEF.presets.forEach(function(bp){if(!S.presets.some(function(x){return x.id===bp.id;}))S.presets.unshift(clone(bp));});
     for(var rk in DEF.ramp){if(S.ramp[rk]==null)S.ramp[rk]=clone(DEF.ramp[rk]);}
@@ -1579,7 +1678,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
       return '<tr'+(r===best?' class="best"':'')+'><td>'+(r===best?'★ ':'')+'<b>'+r[0]+'</b></td><td>'+rate(r[1])+'</td><td>'+money(r[2])+'</td><td><b>'+money(r[3])+'</b></td><td>'+(u?money(eff/R.hrs,1)+'/hr':money(eff)+'/FTE')+'</td><td class="'+(d<0?'warn':'')+'">'+sgn(d)+'</td></tr>';}).join('');
   }
   // ----- client proposals library -----
-  function snapshot(){return {deal:clone(S.deal),prop:clone(S.prop),ramp:clone(S.ramp),model:S.fin.model,basis:S.basis};}
+  function snapshot(){return {rc:clone(S.rc),deal:clone(S.deal),prop:clone(S.prop),ramp:clone(S.ramp),model:S.fin.model,basis:S.basis};}
   function saveClient(){
     var D=DL();if(!D.client){$('dlClient').focus();$('dlSaved').textContent='Add a client name first';return;}
     D.date=dealDate();S.prop.client=D.client;
@@ -1588,7 +1687,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
     if(ex)S.clients[S.clients.indexOf(ex)]=rec;else S.clients.unshift(rec);
     save();rClients();$('dlSaved').textContent='Saved ✓ '+D.client+' · '+fmtDate(D.date);
   }
-  function loadClient(x){var sn=clone(x.snap);S.deal=sn.deal;S.prop=sn.prop;S.ramp=sn.ramp;if(sn.model)S.fin.model=sn.model;if(sn.basis)S.basis=sn.basis;save();syncInputs();all();}
+  function loadClient(x){var sn=clone(x.snap);if(sn.rc)S.rc=sn.rc;S.deal=sn.deal;S.prop=sn.prop;S.ramp=sn.ramp;if(sn.model)S.fin.model=sn.model;if(sn.basis)S.basis=sn.basis;save();syncInputs();all();}
   function rClients(){
     if(!$('dlList'))return;
     $('dlList').innerHTML='<tr><th>Client</th><th>Proposal date</th><th>Proposed as</th><th>Summary</th><th>Last saved</th><th></th></tr>'+(S.clients.length?S.clients.map(function(x,i){
@@ -1705,6 +1804,164 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
         s3.addText(runs3,{x:0.65,y:6.45,w:12.1,h:0.8,fontSize:10.5,fontFace:F,valign:'middle',fit:'shrink'});}
       return n;
   }
+
+  // ---------- Ramp-up calculator (vs current BPO) ----------
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MNL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function RC(){return S.rc;}
+  function rcRate(n){var t=RC().tiers.slice().sort(function(a,b){return num(a.from)-num(b.from);}),r=t.length?num(t[0].rate):0;t.forEach(function(x){if(n>=num(x.from))r=num(x.rate);});return r;}
+  function rcVendor(n,temps){var c=RC();return n*num(c.vAdv)+(n>0?Math.ceil(n/Math.max(1,num(c.tlRatio))):0)*num(c.vTl)+num(c.qaN)*num(c.vQa)+num(c.opsN)*num(c.vOps)+num(temps)*num(c.vTemp);}
+  function rcVendorTL(n){return n>0?Math.ceil(n/Math.max(1,num(RC().tlRatio))):0;}
+  function rcPeak(n){return n*rcRate(n)*num(RC().hrs);}
+  function rcFlexCost(n,flex){var c=RC();return num(flex)*rcRate(n)*num(c.mult)*num(c.hrs);}
+  function rcPeakMonthsTxt(){var m=(RC().peakM||[]).slice().sort(function(a,b){return a-b;});if(!m.length)return 'peak months';if(m.length===1)return MNL[m[0]-1];
+    var cons=m.every(function(x,i){return !i||x===m[i-1]+1;});return cons?MNL[m[0]-1]+(m.length===2?' and ':'–')+MNL[m[m.length-1]-1]:m.map(function(x){return MNL[x-1];}).join(', ').replace(/, ([^,]*)$/,' and $1');}
+  function rcPeakMonthsShort(){var m=(RC().peakM||[]).slice().sort(function(a,b){return a-b;});return m.length?(m.length>2&&m.every(function(x,i){return !i||x===m[i-1]+1;})?MNL[m[0]-1]+'–'+MNL[m[m.length-1]-1]:m.map(function(x){return MNL[x-1];}).join('–')):'';}
+  function rcTxt(t){var c=RC();return String(t||'').replace(/\{client\}/g,c.client||'the client').replace(/\{hrs\}/g,num(c.hrs)).replace(/\{mult\}/g,num(c.mult)).replace(/\{peakmonths\}/g,rcPeakMonthsTxt()).replace(/\{p1short\}/g,(c.p1n||'phase 1').toLowerCase().replace(/\s*\(.*\)/,''));}
+  function rcPhases(){var c=RC(),ph=[{n:c.p1n,a:num(c.p1)}];if(c.p2on)ph.push({n:c.p2n,a:num(c.p2)});
+    return ph.map(function(p,i){var rate=rcRate(p.a),peak=rcPeak(p.a),ven=rcVendor(p.a,0);return {i:i+1,n:p.n,a:p.a,rate:rate,fte:rate*num(c.hrs),peak:peak,ven:ven,sav:ven-peak,pct:ven?(ven-peak)/ven*100:0,tl:rcVendorTL(p.a)};});}
+  function ymAdd(ym,k){var p=String(ym||'2027-01').split('-'),y=+p[0],m=+p[1]-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0');}
+  function rcRows(){var c=RC();if(!Array.isArray(c.rows)||c.rows.length!==12){var old=Array.isArray(c.rows)?c.rows:[];c.rows=[];for(var i=0;i<12;i++){var ym=ymAdd(c.start,i),mm=+ym.split('-')[1];c.rows.push(old[i]||{x:0,f:(c.peakM||[]).indexOf(mm)>-1?num(c.flex):0});}}return c.rows;}
+  function rcPlan(){var c=RC(),rows=rcRows(),out=[],tot={core:0,flex:0,peak:0,ven:0,sav:0};
+    rows.forEach(function(r,i){var ym=ymAdd(c.start,i),ph=(c.p2on&&c.p2start&&ym>=c.p2start)?num(c.p2):num(c.p1),A=Math.max(0,ph+num(r.x)),rate=rcRate(A),core=A*rate*num(c.hrs),fl=rcFlexCost(A,r.f),ven=rcVendor(A,r.f),pk=core+fl;
+      out.push({ym:ym,ph:ph,x:num(r.x),f:num(r.f),A:A,rate:rate,core:core,flex:fl,peak:pk,ven:ven,sav:ven-pk});tot.core+=core;tot.flex+=fl;tot.peak+=pk;tot.ven+=ven;tot.sav+=ven-pk;});
+    return {rows:out,tot:tot};}
+  function ymLabel(ym){var p=String(ym).split('-');return MN[+p[1]-1]+' '+p[0];}
+  function m2(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function m0(v){return '$'+Math.round(v).toLocaleString('en-US');}
+  function rcDerived(){var c=RC(),ph=rcPhases(),last=ph[ph.length-1],flexRate=rcRate(last.a)*num(c.mult),flexMo=rcFlexCost(last.a,c.flex),peakMo=last.peak+flexMo;
+    return {ph:ph,last:last,flexRate:flexRate,flexMo:flexMo,peakMo:peakMo,venPeak:rcVendor(last.a,c.flex),annual:last.sav*12};}
+  function rRc(onlyCalc){
+    var c=RC();if(!$('rcTiers'))return;rcRows();
+    if(!onlyCalc){
+      [].forEach.call(root.querySelectorAll('#p-rc [data-rc]'),function(el){var k=el.dataset.rc;if(document.activeElement===el)return;if(el.type==='checkbox')el.checked=!!c[k];else el.value=k==='date'?(c.date||todayISO()):(c[k]==null?'':c[k]);});
+      $('rcP2Box').style.display=c.p2on?'grid':'none';
+      $('rcTiers').innerHTML='<tr><th>Tier</th><th>From advisors</th><th>Hourly rate (USD)</th><th>Per FTE / month</th><th></th></tr>'+c.tiers.map(function(t,i){return '<tr><td><input data-rct="'+i+'" data-f="n" value="'+esc(t.n)+'" style="width:200px!important;text-align:left!important"></td><td><input data-rct="'+i+'" data-f="from" type="number" min="1" value="'+num(t.from)+'" style="width:70px!important"></td><td><input data-rct="'+i+'" data-f="rate" type="number" step="0.05" value="'+num(t.rate)+'"></td><td id="rcTf'+i+'"></td><td><button class="btn ghost" data-rctdel="'+i+'" style="padding:4px 9px!important">✕</button></td></tr>';}).join('');
+      $('rcMonths').innerHTML=MN.map(function(m,i){var on=(c.peakM||[]).indexOf(i+1)>-1;return '<button class="btn '+(on?'':'ghost')+'" data-rcm="'+(i+1)+'" style="padding:5px 9px!important;font-size:12px!important">'+m+'</button>';}).join('');
+      var rows=rcRows(),h='<tr><th>Month</th><th>Phase advisors</th><th>Extra advisors</th><th>Flex advisors</th><th>Total advisors</th><th>Hourly rate</th><th>Core cost</th><th>Flex cost</th><th>Peak total</th><th>Current vendor</th><th>Saving</th></tr>';
+      rows.forEach(function(r,i){h+='<tr><td><b>'+ymLabel(ymAdd(c.start,i))+'</b></td><td id="rcP_ph'+i+'"></td><td><input data-rcr="'+i+'" data-f="x" type="number" value="'+num(r.x)+'" style="width:64px!important"></td><td><input data-rcr="'+i+'" data-f="f" type="number" min="0" value="'+num(r.f)+'" style="width:64px!important"></td>'+['A','rate','core','flex','peak','ven','sav'].map(function(k){return '<td id="rcP_'+k+i+'"></td>';}).join('')+'</tr>';});
+      h+='<tr><td style="font-weight:800">12-month total</td><td></td><td></td><td></td><td></td><td></td>'+['core','flex','peak','ven','sav'].map(function(k){return '<td id="rcPT_'+k+'" style="font-weight:800"></td>';}).join('')+'</tr>';
+      $('rcPlan').innerHTML=h;
+    }
+    c.tiers.forEach(function(t,i){var e=$('rcTf'+i);if(e)e.textContent=m2(num(t.rate)*num(c.hrs));});
+    var D=rcDerived(),ph=D.ph;
+    var lines=ph.map(function(p){return '<div style="margin:6px 0"><div class="lbl">Phase '+p.i+' · '+p.a+' advisors · '+esc(p.n)+'</div><div style="font-size:24px;font-weight:900">'+(p.sav>=0?'':'−')+m2(Math.abs(p.sav))+' <span style="font-size:13px;font-weight:600;opacity:.85">/ month ('+p.pct.toFixed(1)+'%)</span></div><div style="font-size:12px;opacity:.85">Today '+m2(p.ven)+' → Peak '+m2(p.peak)+' at '+m2(p.rate)+'/hr</div></div>';}).join('');
+    var good=ph.every(function(p){return p.sav>=0;}),c1=rcPeak(num(c.p2on?c.p2:c.p1)+num(c.extra)),add=num(c.extra);
+    $('rcResult').innerHTML='<div class="dl-v-top '+(good?'good':'bad')+'"><div class="lbl">Monthly savings with Peak</div>'+lines+'<div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px"><div class="lbl">Phase '+ph.length+' core saving, 12 months (before seasonal flex)</div><div class="big1">'+(D.annual>=0?'':'−')+m0(Math.abs(D.annual))+'</div></div></div>'+
+      '<div class="dl-v-body"><div class="kpis" style="margin-top:0">'+kpi('Cost of each additional advisor',m2(rcRate(D.last.a)*num(c.hrs))+'<span class="sub">at '+m2(rcRate(D.last.a))+'/hr</span>')+kpi('Seasonal flex rate',m2(D.flexRate)+'/hr<span class="sub">'+num(c.flex)+' flex × '+num(c.mult)+'×</span>')+kpi('Peak months total',m2(D.peakMo)+'<span class="sub">'+D.last.a+' + '+num(c.flex)+' flex · '+rcPeakMonthsTxt()+'</span>',1)+kpi('Saving in peak months',m2(D.venPeak-D.peakMo)+'<span class="sub">vendor with temps '+m2(D.venPeak)+'</span>')+
+      (add?kpi('With +'+add+' advisors',m2(c1)+'<span class="sub">'+(num(c.p2on?c.p2:c.p1)+add)+' advisors at '+m2(rcRate(num(c.p2on?c.p2:c.p1)+add))+'/hr · saving '+m2(rcVendor(num(c.p2on?c.p2:c.p1)+add,0)-c1)+'</span>'):'')+'</div></div>';
+    // each new advisor table
+    var base=num(c.p1),t='<tr><th>Advisors added</th><th>Total advisors</th><th>Hourly rate</th><th>Peak monthly cost</th><th>Current vendor cost</th><th>Monthly saving</th></tr>';
+    for(var k=0;k<=12;k++){var A=base+k,pk=rcPeak(A),vn=rcVendor(A,0);t+='<tr'+(k&&rcRate(A)!==rcRate(A-1)?' class="best"':'')+'><td>'+k+'</td><td><b>'+A+'</b></td><td>'+m2(rcRate(A))+'</td><td>'+m2(pk)+'</td><td>'+m2(vn)+'</td><td class="'+(vn-pk<0?'warn':'')+'"><b>'+m2(vn-pk)+'</b></td></tr>';}
+    $('rcAdd').innerHTML=t;
+    // plan
+    var P2=rcPlan();P2.rows.forEach(function(r,i){var set=function(k,v){var e=$('rcP_'+k+i);if(e)e.innerHTML=v;};set('ph',r.ph);set('A','<b>'+r.A+'</b>');set('rate',m2(r.rate));set('core',m2(r.core));set('flex',r.flex?m2(r.flex):'–');set('peak','<b>'+m2(r.peak)+'</b>');set('ven',m2(r.ven));set('sav','<span class="'+(r.sav<0?'warn':'')+'">'+m2(r.sav)+'</span>');});
+    ['core','flex','peak','ven','sav'].forEach(function(k){var e=$('rcPT_'+k);if(e)e.textContent=m2(P2.tot[k]);});
+    rRcPreview();
+  }
+  // ----- slide content shared by preview + PPT -----
+  function rcSlide1(){var c=RC(),D=rcDerived(),ph=D.ph,h=num(c.hrs),rows=[];
+    ph.forEach(function(p){rows.push({t:'row',c:['Phase '+p.i+': '+p.n.toLowerCase().replace(/^./,function(x){return x;}),String(p.a),m2(p.rate),m2(p.fte),m2(p.peak)]});});
+    rows.push({t:'red',c:['Advisors in training before go-live','–','To be agreed']});
+    rows.push({t:'sec',c:['INCLUDED AT NO EXTRA COST']});
+    rows.push({t:'inc',c:['Team Leader','–','1:'+num(S.a.tl)+' ratio','Included']});
+    rows.push({t:'inc',c:['QA Specialist','–','1:'+num(S.a.qa||40)+' ratio','Included']});
+    rows.push({t:'inc',c:['Trainer and WFM / RTA','–','1:'+num(S.a.trn||150)+' and 1:'+num(S.a.wfm||50),'Included']});
+    rows.push({t:'inc',c:['Operations and Account Manager','–','Dedicated','Included']});
+    (P().fees||[]).forEach(function(f){rows.push({t:'inc',c:[f.n==='Project Manager'?'Transition project management':f.n,'–','One-time','$'+f0(num(f.a))+(f.w?', waived':'')]});});
+    if(num(c.flex)&&(c.peakM||[]).length){rows.push({t:'sec',c:['SEASONAL PEAK, '+rcPeakMonthsShort().toUpperCase()+': FLEX ADVISORS AT '+num(c.mult)+'x']});
+      rows.push({t:'flex',c:['Peak months, Phase '+ph.length,String(D.last.a+num(c.flex)),D.last.a+' + '+num(c.flex)+' flex at '+m2(D.flexRate)+' / hr',m2(D.peakMo)+' a month']});}
+    return {rows:rows,D:D};}
+  function rcAssume(){var c=RC(),D=rcDerived(),ph=D.ph,cl=c.client||'Client';
+    var checks=['Dedicated, fully managed '+cl+' support team','Standard Peak workstation, dual monitors, secure connectivity and a professional noise-canceling headset',cl+'-provided access to CRM, telephony and other '+cl+' systems',ph.map(function(p){return 'Phase '+p.i+': '+(p.i===1?p.a+' '+(c.p1n||'').toLowerCase().replace(/\s*\(.*\)/,'')+' advisors':'full team of '+p.a)+' ('+m2(p.rate)+'/hr)';}).join('. ')];
+    var bl=[['Like-for-like comparison:',' your current cost is '+m0(num(c.vAdv))+' per advisor, '+m0(num(c.vTl))+' per Team Leader'+(num(c.qaN)?' and '+(num(c.vQa)===num(c.vTl)?'QA':m0(num(c.vQa))+' for QA'):'')+', and '+m0(num(c.vOps))+' for the Operations Manager.']];
+    if(c.p2on)bl.push(['Phased scope:',' Phase 1 is '+num(c.p1)+' '+(c.p1n||'').toLowerCase().replace(/\s*\(.*\)/,'')+' advisors; '+(c.p2scope||('Phase 2 grows to '+num(c.p2)+' advisors'))+'.']);
+    var tiers=c.tiers.slice().sort(function(a,b){return num(a.from)-num(b.from);}),lastT=tiers[tiers.length-1];
+    bl.push(['Scales with you:',' each extra advisor adds '+m2(rcRate(num(c.p1))*num(c.hrs))+' a month'+(tiers.length>1?'; at '+num(lastT.from)+' advisors the rate falls to '+m2(num(lastT.rate))+'/hr.':'.')]);
+    if(num(c.flex))bl.push(['Seasonal peak:',' '+num(c.flex)+' flex advisors at '+num(c.mult)+'x in '+rcPeakMonthsTxt()+' only ('+m2(D.flexMo)+' a month'+(c.p2on?' in Phase 2':'')+').']);
+    var cards=rcTxt(c.cards).split('\n').filter(function(x){return x.trim();}).map(function(x){var i=x.indexOf(':');return i>0&&i<40?{t:x.slice(0,i).trim(),b:x.slice(i+1).trim()}:{t:'',b:x.trim()};});
+    return {checks:checks,bl:bl,cards:cards,foot:'Final rates confirmed once headcount and notice period are agreed.'};}
+  function rRcPreview(){
+    var c=RC(),S1=rcSlide1(),D=S1.D,bd='#c8d3e8',NVc='#13204f';if(!$('rcPv1'))return;
+    var head=function(t,sub){return '<div style="position:absolute;right:3.2%;top:4%;text-align:right;color:'+NVc+';line-height:1"><div style="font-weight:900;font-size:3.1em">PEAK</div><div style="font-size:1.05em;letter-spacing:.28em;margin-top:.15em">OUTSOURCING</div><div style="font-size:.85em;color:#5b6478;margin-top:.4em;letter-spacing:0">Proposal · '+fmtDate(c.date||todayISO())+'</div></div><div style="position:absolute;left:4%;top:4.5%;right:30%"><div style="font-size:3.3em;font-weight:800;color:'+NVc+';line-height:1.05">'+esc(t)+'</div><div style="font-size:1.55em;font-weight:700;font-style:italic;color:#2f5bd3;margin-top:.35em">'+esc(sub)+'</div></div>';};
+    var td=function(x,st,a){return '<td '+(a||'')+' style="border:1px solid '+bd+'!important;padding:.4em .5em!important;text-align:center!important;color:'+NVc+';background:#fff!important;font-size:1em!important;'+(st||'')+'">'+x+'</td>';};
+    var th=['Role','FTE','Hourly rate (USD)','Monthly per FTE','Monthly total'].map(function(x){return '<th style="background:'+NVc+'!important;color:#fff!important;border:1px solid '+bd+'!important;padding:.6em .4em!important;text-align:center!important;font-size:1em!important;text-transform:none!important;letter-spacing:0!important;position:static!important">'+x+'</th>';}).join('');
+    var body=S1.rows.map(function(r){if(r.t==='sec')return '<tr><td colspan="5" style="background:#dce6f6!important;border:1px solid '+bd+'!important;text-align:center!important;font-weight:800;color:'+NVc+';padding:.45em!important">'+esc(r.c[0])+'</td></tr>';
+      if(r.t==='red')return '<tr>'+td('<b>'+esc(r.c[0])+'</b>','text-align:left!important;color:#c0262d')+td(r.c[1])+td(esc(r.c[2]),'color:#c0262d','colspan="3"')+'</tr>';
+      if(r.t==='inc')return '<tr>'+td('<b>'+esc(r.c[0])+'</b>','text-align:left!important')+td(r.c[1])+td(esc(r.c[2]))+td('<b>'+esc(r.c[3])+'</b>','','colspan="2"')+'</tr>';
+      if(r.t==='flex')return '<tr>'+td('<b>'+esc(r.c[0])+'</b>','text-align:left!important')+td(r.c[1])+td(esc(r.c[2]),'','colspan="2"')+td('<b>'+esc(r.c[3])+'</b>')+'</tr>';
+      return '<tr>'+td('<b>'+esc(r.c[0])+'</b>','text-align:left!important')+r.c.slice(1).map(function(x){return td(esc(x));}).join('')+'</tr>';}).join('');
+    var panel='<div style="font-weight:800;font-size:1em;color:#9bb4ff;letter-spacing:.04em">MONTHLY SAVINGS WITH PEAK</div><div style="margin:.4em 0 1em;font-size:1.05em;opacity:.95">Like for like with your current team: advisors, Team Leader'+(num(c.qaN)?', QA':'')+' and Operations Manager</div>'+
+      D.ph.map(function(p){return '<div style="font-size:1.05em;opacity:.9">Phase '+p.i+' · '+p.a+' advisors</div><div style="font-size:2.3em;font-weight:900;margin-bottom:.4em">'+(p.sav<0?'−':'')+m2(Math.abs(p.sav))+'</div>';}).join('')+
+      '<div style="font-size:1.05em;opacity:.9">Phase '+D.ph.length+' core saving, 12 months</div><div style="font-size:3.4em;font-weight:900;color:#7fa2ff;line-height:1.05">'+(D.annual<0?'−':'')+m0(Math.abs(D.annual))+'</div><div style="opacity:.9">before seasonal flex</div>'+
+      '<div style="font-size:.85em;opacity:.8;margin-top:1.2em">Your current cost: '+D.ph.map(function(p){return m2(p.ven)+' (Phase '+p.i+')';}).join(' and ')+' a month. With Peak: '+D.ph.map(function(p){return m2(p.peak);}).join(' and ')+', all support roles included.</div>';
+    $('rcPv1').innerHTML=head('PEAK Indicative Pricing',rcTxt(c.tag))+'<div style="position:absolute;left:3.8%;top:21%;width:24%;bottom:7%;background:'+NVc+';border-radius:1.2em;padding:1.6em 1.5em;color:#fff;overflow:hidden">'+panel+'</div>'+
+      '<div style="position:absolute;left:29.5%;right:3.5%;top:21%"><table style="width:100%!important;border-collapse:collapse!important">'+'<tr>'+th+'</tr>'+body+'</table><div style="margin-top:.9em;font-style:italic;color:#5b6478;font-size:1em;line-height:1.35">'+esc(rcTxt(c.note))+'</div></div>';
+    var A=rcAssume();
+    $('rcPv2').innerHTML=head('Pricing Assumptions','What the blended rate includes')+'<div style="position:absolute;left:3.3%;top:20%;width:46%"><div style="background:'+NVc+';border-radius:1.2em;padding:2em 2.2em .6em">'+A.checks.map(function(x){return '<div style="display:flex;gap:1.1em;align-items:center;margin:0 0 1.3em"><span style="flex:none;width:2em;height:2em;border-radius:.3em;background:#c9d6f5;color:'+NVc+';display:grid;place-items:center;font-weight:900">✓</span><span style="color:#fff;font-weight:700;font-size:1.2em">'+esc(x)+'</span></div>';}).join('')+'</div>'+
+      '<ul style="margin:1.2em 0 0 1.5em!important;padding:0!important;font-size:1.1em;color:'+NVc+'">'+A.bl.map(function(b){return '<li style="margin:0 0 .5em"><b>'+esc(b[0])+'</b>'+esc(b[1])+'</li>';}).join('')+'</ul><div style="font-style:italic;color:#5b6478">'+A.foot+'</div></div>'+
+      '<div style="position:absolute;left:51.5%;right:4%;top:20%">'+A.cards.map(function(x){return '<div style="background:#fff;border:1px solid #d5deee;border-radius:.9em;padding:.9em 1.3em;margin-bottom:.9em"><div style="font-weight:800;color:'+NVc+';font-size:1.3em">'+esc(x.t)+'</div><div style="color:#25335e;font-size:1.08em;line-height:1.35">'+esc(x.b)+'</div></div>';}).join('')+'</div>';
+  }
+  // ----- PowerPoint -----
+  function rcDeck(){
+    var el=$('rcMsg');el.textContent='Building slides…';
+    loadPptx(function(){try{
+      var c=RC(),px=new window.PptxGenJS();px.layout='LAYOUT_WIDE';var F='Arial',N='13204F',B='2F5BD3',G='5B6478',BD='C8D3E8',n=0;
+      var head=function(sl,t,sub){sl.background={color:'F7F9FD'};sl.addText(t,{x:0.5,y:0.28,w:9.0,h:0.75,fontSize:34,bold:true,color:N,fontFace:F});
+        sl.addText(sub,{x:0.5,y:1.0,w:9.4,h:0.42,fontSize:16,bold:true,italic:true,color:B,fontFace:F});
+        sl.addText('PEAK',{x:10.3,y:0.28,w:2.6,h:0.62,fontSize:32,bold:true,color:N,fontFace:F,align:'right'});
+        sl.addText('OUTSOURCING',{x:10.3,y:0.86,w:2.6,h:0.3,fontSize:11,color:N,fontFace:F,align:'right',charSpacing:4});
+        sl.addText('Proposal · '+fmtDate(c.date||todayISO()),{x:10.3,y:1.12,w:2.6,h:0.26,fontSize:9,color:G,fontFace:F,align:'right'});};
+      if(c.s1){n++;var S1=rcSlide1(),D=S1.D,sl=px.addSlide();head(sl,'PEAK Indicative Pricing',rcTxt(c.tag));
+        sl.addShape(px.ShapeType.roundRect,{x:0.5,y:1.65,w:3.35,h:5.25,fill:{color:N},line:{color:N},rectRadius:0.15});
+        var pr=[{text:'MONTHLY SAVINGS WITH PEAK',options:{bold:true,fontSize:10.5,color:'9BB4FF',breakLine:true}},{text:'Like for like with your current team: advisors, Team Leader'+(num(c.qaN)?', QA':'')+' and Operations Manager',options:{fontSize:11,color:'FFFFFF',breakLine:true,paraSpaceAfter:10}}];
+        D.ph.forEach(function(p){pr.push({text:'Phase '+p.i+' · '+p.a+' advisors',options:{fontSize:11,color:'E6ECFA',breakLine:true}});pr.push({text:(p.sav<0?'−':'')+m2(Math.abs(p.sav)),options:{fontSize:22,bold:true,color:'FFFFFF',breakLine:true,paraSpaceAfter:8}});});
+        pr.push({text:'Phase '+D.ph.length+' core saving, 12 months',options:{fontSize:11,color:'E6ECFA',breakLine:true}});
+        pr.push({text:(D.annual<0?'−':'')+m0(Math.abs(D.annual)),options:{fontSize:34,bold:true,color:'7FA2FF',breakLine:true}});
+        pr.push({text:'before seasonal flex',options:{fontSize:11,color:'E6ECFA',breakLine:true,paraSpaceAfter:12}});
+        pr.push({text:'Your current cost: '+D.ph.map(function(p){return m2(p.ven)+' (Phase '+p.i+')';}).join(' and ')+' a month. With Peak: '+D.ph.map(function(p){return m2(p.peak);}).join(' and ')+', all support roles included.',options:{fontSize:8.5,color:'C9D6F5'}});
+        sl.addText(pr,{x:0.68,y:1.75,w:3.0,h:5.05,fontFace:F,valign:'top',fit:'shrink'});
+        var hd=function(t){return {text:t,options:{bold:true,color:'FFFFFF',fill:{color:N},align:'center',valign:'middle'}};},cc=function(t,o){return {text:String(t),options:Object.assign({align:'center',valign:'middle',color:N,fill:{color:'FFFFFF'}},o||{})};};
+        var rows=[[hd('Role'),hd('FTE'),hd('Hourly rate (USD)'),hd('Monthly per FTE'),hd('Monthly total')]];
+        S1.rows.forEach(function(r){
+          if(r.t==='sec'){rows.push([{text:r.c[0],options:{colspan:5,bold:true,color:N,fill:{color:'DCE6F6'},align:'center',valign:'middle'}}]);return;}
+          if(r.t==='red'){rows.push([cc(r.c[0],{bold:true,align:'left',color:'C0262D'}),cc(r.c[1]),cc(r.c[2],{colspan:3,color:'C0262D'})]);return;}
+          if(r.t==='inc'){rows.push([cc(r.c[0],{bold:true,align:'left'}),cc(r.c[1]),cc(r.c[2]),cc(r.c[3],{bold:true,colspan:2})]);return;}
+          if(r.t==='flex'){rows.push([cc(r.c[0],{bold:true,align:'left'}),cc(r.c[1]),cc(r.c[2],{colspan:2}),cc(r.c[3],{bold:true})]);return;}
+          rows.push([cc(r.c[0],{bold:true,align:'left'})].concat(r.c.slice(1).map(function(x){return cc(x);})));});
+        sl.addTable(rows,{x:4.1,y:1.65,w:8.75,colW:[3.0,0.75,1.85,1.55,1.6],rowH:Math.min(0.42,4.45/rows.length),fontSize:10,fontFace:F,border:{type:'solid',color:BD,pt:0.75},margin:[0.03,0.06,0.03,0.06],autoPage:false});
+        sl.addText(rcTxt(c.note),{x:4.1,y:6.3,w:8.75,h:0.9,fontSize:9.5,italic:true,color:G,fontFace:F,valign:'top',fit:'shrink'});}
+      if(c.s2){n++;var A=rcAssume(),s2=px.addSlide();head(s2,'Pricing Assumptions','What the blended rate includes');
+        var bh=Math.max(2.6,0.66*A.checks.length+0.4);s2.addShape(px.ShapeType.roundRect,{x:0.45,y:1.62,w:6.3,h:bh,fill:{color:N},line:{color:N},rectRadius:0.15});
+        A.checks.forEach(function(x,i){var y=1.82+i*((bh-0.4)/A.checks.length);s2.addShape(px.ShapeType.roundRect,{x:0.75,y:y+0.07,w:0.36,h:0.36,fill:{color:'C9D6F5'},line:{color:'C9D6F5'},rectRadius:0.05});
+          s2.addText('✓',{x:0.75,y:y+0.07,w:0.36,h:0.36,fontSize:14,bold:true,color:N,align:'center',valign:'middle',fontFace:F});
+          s2.addText(x,{x:1.3,y:y-0.04,w:5.3,h:0.6,fontSize:12.5,bold:true,color:'FFFFFF',fontFace:F,valign:'middle',fit:'shrink'});});
+        var runs=[];A.bl.forEach(function(b){runs.push({text:b[0],options:{bold:true,bullet:{indent:16}}});runs.push({text:b[1],options:{breakLine:true}});});
+        var by=1.62+bh+0.15;s2.addText(runs,{x:0.45,y:by,w:6.3,h:Math.max(1.2,6.95-by-0.3),fontSize:11.5,color:N,fontFace:F,valign:'top',paraSpaceAfter:4,fit:'shrink'});
+        s2.addText(A.foot,{x:0.45,y:6.98,w:6.3,h:0.3,fontSize:10,italic:true,color:G,fontFace:F});
+        var ch=(5.55-0.12*(A.cards.length-1))/Math.max(1,A.cards.length);
+        A.cards.forEach(function(x,i){var y=1.62+i*(ch+0.12);s2.addShape(px.ShapeType.roundRect,{x:7.0,y:y,w:5.85,h:ch,fill:{color:'FFFFFF'},line:{color:'D5DEEE',width:1},rectRadius:0.12});
+          s2.addText([{text:x.t,options:{bold:true,fontSize:13.5,color:N,breakLine:true}},{text:x.b,options:{fontSize:11,color:'25335E'}}],{x:7.2,y:y+0.06,w:5.45,h:ch-0.12,fontFace:F,valign:'top',fit:'shrink'});});}
+      if(c.s3){n++;var P2=rcPlan(),s3=px.addSlide();head(s3,'12-Month Ramp Plan','How the '+(c.client||'team')+' investment and savings move month by month');
+        var ks=[['Peak, 12 months',m0(P2.tot.peak),0],['Current vendor, 12 months',m0(P2.tot.ven),0],['Total saving, 12 months',(P2.tot.sav<0?'−':'')+m0(Math.abs(P2.tot.sav)),1],['Saving %',(P2.tot.ven?(P2.tot.sav/P2.tot.ven*100).toFixed(1):'0')+'%',1]];
+        ks.forEach(function(k,i){var x=0.5+i*3.1;s3.addShape(px.ShapeType.roundRect,{x:x,y:1.6,w:2.95,h:0.85,fill:{color:k[2]?N:'FFFFFF'},line:{color:k[2]?N:'D5DEEE',width:1},rectRadius:0.1});
+          s3.addText([{text:k[0].toUpperCase(),options:{fontSize:9,bold:true,color:k[2]?'C9D6F5':G,breakLine:true}},{text:k[1],options:{fontSize:19,bold:true,color:k[2]?'FFFFFF':N}}],{x:x+0.12,y:1.62,w:2.75,h:0.8,fontFace:F,valign:'middle'});});
+        var hd3=function(t){return {text:t,options:{bold:true,color:'FFFFFF',fill:{color:N},align:'center',valign:'middle'}};},c3=function(t,o){return {text:String(t),options:Object.assign({align:'center',valign:'middle',color:N,fill:{color:'FFFFFF'}},o||{})};};
+        var tr=[[hd3('Month'),hd3('Advisors'),hd3('Flex'),hd3('Hourly rate'),hd3('Peak / month'),hd3('Current vendor'),hd3('Saving')]];
+        P2.rows.forEach(function(r){tr.push([c3(ymLabel(r.ym),{bold:true,align:'left'}),c3(r.A),c3(r.f||'–'),c3(m2(r.rate)),c3(m0(r.peak),{bold:true}),c3(m0(r.ven)),c3(m0(r.sav),{color:r.sav<0?'B54708':'0F766E',bold:true})]);});
+        tr.push([c3('12-month total',{bold:true,align:'left',fill:{color:'EEF3FC'}}),c3('',{fill:{color:'EEF3FC'}}),c3('',{fill:{color:'EEF3FC'}}),c3('',{fill:{color:'EEF3FC'}}),c3(m0(P2.tot.peak),{bold:true,fill:{color:'EEF3FC'}}),c3(m0(P2.tot.ven),{bold:true,fill:{color:'EEF3FC'}}),c3(m0(P2.tot.sav),{bold:true,fill:{color:'EEF3FC'}})]);
+        s3.addTable(tr,{x:0.5,y:2.6,w:7.4,colW:[1.2,0.95,0.7,1.1,1.2,1.25,1.0],rowH:Math.min(0.3,4.1/tr.length),fontSize:9.5,fontFace:F,border:{type:'solid',color:BD,pt:0.75},margin:[0.02,0.05,0.02,0.05],autoPage:false});
+        var lab=P2.rows.map(function(r){return ymLabel(r.ym).slice(0,3);});
+        s3.addChart(px.ChartType.bar,[{name:'Current vendor',labels:lab,values:P2.rows.map(function(r){return Math.round(r.ven);})},{name:'Peak',labels:lab,values:P2.rows.map(function(r){return Math.round(r.peak);})}],{x:8.1,y:2.55,w:4.8,h:4.15,barDir:'col',chartColors:['94A3B8',B],showLegend:true,legendPos:'b',legendFontSize:9,catAxisLabelFontSize:8,valAxisLabelFontSize:8,valAxisLabelFormatCode:'$#,##0',valAxisMinVal:0,valGridLine:{color:'E2E8F0',size:0.5},barGapWidthPct:40});
+        s3.addText(rcTxt('Based on {hrs} hours per advisor per month. Current vendor = advisors × '+m0(num(c.vAdv))+' + Team Leaders (1 per '+num(c.tlRatio)+') × '+m0(num(c.vTl))+' + QA + Operations Manager + seasonal temps × '+m0(num(c.vTemp))+'. Peak rates include all support roles.'),{x:0.5,y:6.85,w:12.35,h:0.45,fontSize:9,italic:true,color:G,fontFace:F,fit:'shrink'});}
+      if(!n){el.textContent='Tick at least one slide';return;}
+      px.writeFile({fileName:('Peak-Pricing-'+(c.client||'Client')+'-'+(c.date||todayISO())).replace(/[^a-z0-9\-]+/gi,'-')+'.pptx'}).then(function(){el.textContent='Downloaded ✓ '+n+' slide'+(n>1?'s':'');});
+    }catch(e){el.textContent='Error: '+e.message;}});
+  }
+  function rcCSV(){var c=RC(),P2=rcPlan(),q=function(v){return '"'+String(v).replace(/"/g,'""')+'"';};
+    var L=[[c.client||'Client','Peak ramp-up vs current vendor',fmtDate(c.date||todayISO()),num(c.hrs)+' hrs/advisor/month'].map(q).join(','),'',['Month','Phase advisors','Extra advisors','Flex advisors','Total advisors','Hourly rate','Core cost','Flex cost','Peak total','Current vendor','Saving'].map(q).join(',')];
+    P2.rows.forEach(function(r){L.push([ymLabel(r.ym),r.ph,r.x,r.f,r.A,r.rate.toFixed(2),r.core.toFixed(2),r.flex.toFixed(2),r.peak.toFixed(2),r.ven.toFixed(2),r.sav.toFixed(2)].map(q).join(','));});
+    L.push(['12-month total','','','','','',P2.tot.core.toFixed(2),P2.tot.flex.toFixed(2),P2.tot.peak.toFixed(2),P2.tot.ven.toFixed(2),P2.tot.sav.toFixed(2)].map(q).join(','));
+    dl(('Peak-Ramp-up-'+(c.client||'Client')+'-'+(c.date||todayISO())).replace(/[^a-z0-9\-]+/gi,'-')+'.csv',new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));$('rcMsg').textContent='CSV downloaded ✓';}
 
   // ---------- Ramp planner ----------
   function RP(){return S.ramp;}
@@ -1867,6 +2124,15 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
     '2 What the client pays today':'The client\'s current vendor or in-house cost: headcount and monthly cost per role. Use the "to" column for a range (e.g. PM $2,100–$2,500); the tool uses the mid-point. Add any role they pay for.',
     '3 Peak offer':'Peak\'s structure: advisors and Team Leaders (+ / −), seasonal temporary advisors and months, seasonal premiums, a dedicated PM option, the Peak minimum (15) and your target saving.',
     '4 Side by side':'Role by role: what the client pays today against what Peak charges (Included = built into the rate).',
+    'Ramp-up calculator vs current BPO':'Compare Peak with the client\'s current BPO as the team ramps up: phases, Peak\'s blended rate tiers, current vendor costs and seasonal flex advisors. Download the pricing slides (Indicative Pricing, Pricing Assumptions and an optional 12-month ramp plan) as an editable PowerPoint.',
+    'Client and phases':'Client name and proposal date (shown on the slides and in the file name), hours per advisor, the current vendor\'s Team Leader ratio, and the phases: Phase 1 headcount, and optionally a Phase 2 with its own headcount, start month and scope note.',
+    'Peak blended rate tiers':'Peak\'s blended hourly rate (all support roles included) by headcount. The rate drops for the whole team once advisors reach the next tier. "Use BASE blended rate" takes the rate from Pay & site inputs.',
+    'Current vendor cost':'What the client pays its current BPO per month: advisor, Team Leader, QA, Operations Manager and seasonal temp, plus the QA and Ops headcount. Team Leaders are counted at the ratio you set.',
+    'Seasonal peak':'Flex advisors added in the peak months, billed at the flex multiplier (e.g. 1.25×). Click months to select them; the 12-month plan fills in flex automatically.',
+    'What each new advisor does':'Adding advisors one at a time from Phase 1: the rate that applies, Peak\'s monthly cost, the current vendor\'s cost and the saving. Highlighted rows are where a cheaper tier starts.',
+    'Slide text':'Tagline, footnote and assumption cards for the slides. Placeholders: {client}, {hrs}, {mult}, {peakmonths}. Tick which slides go into the download.',
+    '12-month ramp plan':'Month by month: phase headcount, extra advisors (+/−), flex advisors, the rate, Peak\'s cost against the current vendor and the saving, with 12-month totals. Export it to Excel with the CSV button.',
+    'Slide preview':'A preview of the pricing and assumptions slides. The PowerPoint download matches it and every element can be edited.',
     'Add to blended':'Build your own blended rate: for each support role choose In blended rate, Billed separately, Included free or Not needed. The table compares this custom blend with paying every role individually (per FTE or per hour) and with Finance\'s standard blended rate. Click Use custom blend to price the offer with it.',
     'Options compared':'Peak\'s main structures compared on the same headcount: Blended or Individual, Team Leaders at ratio or the client\'s count, with or without a dedicated PM. ★ marks the best saving for the client; click Use to apply it.',
     'Client proposals':'Every saved client proposal, with client name and proposal date. Open it to keep working, Download PPT for the dated deck, or delete it. Use Back up all now and then; saved proposals live in this browser.',
@@ -2113,7 +2379,7 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
     b.querySelector('#pkReset2').onclick=hardReset;
   }
   function hardReset(){try{[KEY,OLD,'pkCostMatrix_v1'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}location.reload();}
-  function all(){safe(rMatrix,'Pricing matrix');safe(rPay,'Pay inputs');safe(rBase,'Base price');safe(rRoles,'Roles');safe(fillSelects,'Quote selects');safe(rQuote,'Quote builder');safe(rSav,'Client savings');safe(rEmea,'EMEA cost');safe(rBlend,'Blended rate');safe(rNotes,'Notes');safe(rJD,'Job descriptions');safe(rProp,'Pricing proposal');safe(rRamp,'Ramp planner');safe(rDeal,'Deal calculator');safe(addInfo,'Info');}
+  function all(){safe(rMatrix,'Pricing matrix');safe(rPay,'Pay inputs');safe(rBase,'Base price');safe(rRoles,'Roles');safe(fillSelects,'Quote selects');safe(rQuote,'Quote builder');safe(rSav,'Client savings');safe(rEmea,'EMEA cost');safe(rBlend,'Blended rate');safe(rNotes,'Notes');safe(rJD,'Job descriptions');safe(rProp,'Pricing proposal');safe(rRamp,'Ramp planner');safe(rDeal,'Deal calculator');safe(rRc,'Ramp-up calculator');safe(addInfo,'Info');}
   function rPayConvOnly(){ // re-render input tables, keeping focus on the edited cell
     var a=document.activeElement,id=a&&a.getAttribute&&[a.dataset.s,a.dataset.l,a.dataset.k,a.dataset.site,a.dataset.f,a.dataset.r].join('|');
     rPay();rRoles();
@@ -2160,6 +2426,11 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
     else if(x.id==='finHrs'){S.fin.hrs=num(x.value,174);save();rFinNote();rPropPrev();rSav();return;}
     else if(x.id==='finRange'){S.fin.range=x.value;save();rProp();return;}
     else if(x.id==='psSel'||x.id==='psName'){return;}
+    else if(d.rct!=null){var tt=S.rc.tiers[+d.rct];tt[d.f]=d.f==='n'?x.value:num(x.value);save();rRc(true);return;}
+    else if(d.rcr!=null){var rr3=rcRows()[+d.rcr];rr3[d.f]=num(x.value);save();rRc(true);return;}
+    else if(d.rc!=null){var C=S.rc,kk2=d.rc;C[kk2]=x.type==='checkbox'?x.checked:((x.type==='number')?num(x.value):x.value);
+      if(kk2==='start'||kk2==='flex'){var old=C.rows;C.rows=null;rcRows();if(kk2==='flex'&&old)C.rows.forEach(function(r,i){r.x=old[i]?old[i].x:0;});}
+      save();if(x.type==='checkbox'||kk2==='start'||kk2==='flex')rRc();else rRc(true);return;}
     else if(d.cb!=null){var cr=S.deal.blend.roles[+d.cb];cr[d.f]=d.f==='mode'||d.f==='basis'?x.value:(d.f==='rate'&&x.value===''?'':num(x.value));save();if(d.f==='basis'||d.f==='mode')rDeal();else rDeal(true);return;}
     else if(x.id==='cbUp'){S.deal.blend.up=num(x.value);save();rDeal(true);return;}
     else if(x.id==='cbAg'){S.deal.blend.ag=x.value===''?'':num(x.value);save();rDeal(true);return;}
@@ -2221,6 +2492,16 @@ body:has(#pk-cm) header,body:has(#pk-cm) footer,body:has(#pk-cm) #masthead,body:
       return;}
   });
   $('dlSave').addEventListener('click',saveClient);
+  $('rcPPT').addEventListener('click',rcDeck);
+  $('rcCSV').addEventListener('click',rcCSV);
+  $('rcSave').addEventListener('click',function(){var c=S.rc;if(!c.client){$('rcClient').focus();$('rcMsg').textContent='Add a client name first';return;}S.deal.client=c.client;S.deal.date=c.date||todayISO();saveClient();$('rcMsg').textContent='Saved ✓ '+c.client;});
+  $('rcAddTier').addEventListener('click',function(){var t=S.rc.tiers,l=t[t.length-1]||{from:1,rate:12};t.push({n:'Tier '+(t.length+1),from:num(l.from)+10,rate:Math.max(0,num(l.rate)-0.25)});save();rRc();});
+  $('rcFromBase').addEventListener('click',function(){var st=S.sites[0],f=FS(st);if(!f||!num(f.bAgent)){$('rcMsg').textContent='No BASE blended rate for '+st.name;return;}S.rc.tiers=[{n:'Blended rate ('+st.name+')',from:1,rate:num(f.bAgent)}];save();rRc();});
+  root.addEventListener('click',function(e){var t=e.target.closest?e.target:null;if(!t)return;
+    var st=t.closest('[data-rcst]');if(st){var k=st.dataset.rcst;S.rc[k]=Math.max(0,num(S.rc[k])+num(st.dataset.d));if(k==='flex'){var old=S.rc.rows;S.rc.rows=null;rcRows();S.rc.rows.forEach(function(r,i){r.x=old&&old[i]?old[i].x:0;});}save();rRc();return;}
+    var td=t.closest('[data-rctdel]');if(td){if(S.rc.tiers.length>1){S.rc.tiers.splice(+td.dataset.rctdel,1);save();rRc();}return;}
+    var mb=t.closest('[data-rcm]');if(mb){var m=+mb.dataset.rcm,a=S.rc.peakM||(S.rc.peakM=[]),i=a.indexOf(m);if(i>-1)a.splice(i,1);else a.push(m);var old2=S.rc.rows;S.rc.rows=null;rcRows();S.rc.rows.forEach(function(r,j){r.x=old2&&old2[j]?old2[j].x:0;});save();rRc();return;}
+  });
   $('dlPPT').addEventListener('click',function(){makeDealDeck();});
   $('dlNew').addEventListener('click',function(){if(!window.confirm('Start a new client? Unsaved changes to the current deal will be replaced (saved proposals are kept).'))return;S.deal=clone(DEF.deal);S.deal.date=todayISO();S.deal.cur.forEach(function(r){r.hc=0;r.lo=0;r.hi=0;});S.deal.ag=15;S.deal.tl=1;S.deal.tmp=0;S.prop.client='';save();all();});
   $('dlExport').addEventListener('click',function(){dl('Peak-Pricing-Studio-backup-'+todayISO()+'.json',new Blob([JSON.stringify({app:'peak-pricing-studio',saved:new Date().toISOString(),state:S},null,1)],{type:'application/json'}));});
