@@ -1,0 +1,22 @@
+<!-- Peak Pricing Studio · auto-updating loader. Paste this ONCE into the WordPress Custom HTML block (replace everything that was there). -->
+<div id="pk-loader" style="font:15px/1.5 Inter,Arial,sans-serif;padding:60px 20px;text-align:center;color:#13262b">Loading Peak Pricing Studio…</div>
+<script>
+(function(){
+  var SRC='__SRC__';            // where the latest tool lives
+  var CACHE='pkStudioCode';     // last good copy, used if the internet drops
+  var box=document.getElementById('pk-loader');
+  function mount(html){
+    var t=document.createElement('div');t.innerHTML=html;
+    var scripts=[].slice.call(t.querySelectorAll('script'));
+    scripts.forEach(function(s){s.parentNode.removeChild(s);});
+    var frag=document.createDocumentFragment();while(t.firstChild)frag.appendChild(t.firstChild);
+    box.parentNode.replaceChild(frag,box);
+    scripts.forEach(function(s){var n=document.createElement('script');if(s.src)n.src=s.src;else n.textContent=s.textContent;document.body.appendChild(n);});
+  }
+  fetch(SRC+(SRC.indexOf('?')<0?'?':'&')+'v='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+    .then(function(html){if(html.indexOf('id="pk-cm"')<0)throw new Error('unexpected file');try{localStorage.setItem(CACHE,html);}catch(e){}mount(html);})
+    .catch(function(e){var c=null;try{c=localStorage.getItem(CACHE);}catch(_){}
+      if(c){mount(c);}else{box.innerHTML='Could not load Peak Pricing Studio ('+e.message+'). Check your connection and refresh the page.';}});
+})();
+</script>
